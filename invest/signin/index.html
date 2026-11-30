@@ -38,6 +38,10 @@ button{margin-top:20px;width:100%;border:0;border-radius:8px;background:var(--bl
 button:hover{background:var(--blue-d)}
 button[disabled]{opacity:.65;cursor:progress}
 .msg{margin-top:16px;border-radius:8px;padding:9px 12px;font-size:.875rem;border:1px solid var(--err-line);background:var(--err-bg);color:var(--err)}
+.lab2{margin-top:20px}
+.req{margin-top:10px}
+.req a{color:var(--blue);font-weight:600;text-decoration:none}
+.req a:hover{text-decoration:underline}
 .fine{margin:20px 0 0;text-align:center;font-size:.75rem;line-height:1.5;color:var(--mut)}
 .copy{margin-top:auto;padding-top:40px;font-size:.75rem;color:var(--mut)}
 .copy a{text-decoration:none}.copy a:hover{color:var(--blue)}
@@ -66,13 +70,16 @@ h2 span{display:block;color:var(--sky)}
 <div class="left-in">
 <div class="eyebrow">Investor Portal</div>
 <h1>Sign in to continue</h1>
-<p class="lede">Enter your email to access the investor data room with the pitch deck, investment memo, one-pager, and financial model.</p>
+<p class="lede">Access the investor data room with the pitch deck, investment memo, one-pager, and financial model.</p>
 <form class="card" id="signin" novalidate>
 <label for="email">Email</label>
 <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@firm.com">
+<label for="password" class="lab2">Password</label>
+<input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Enter access password">
 <div class="msg" id="msg" role="alert" hidden></div>
-<button type="submit" id="go">Continue to the portal</button>
-<p class="fine">Access is granted to qualified investors only. By continuing you acknowledge the materials are confidential.</p>
+<button type="submit" id="go">Sign in to the portal</button>
+<p class="fine">Access is granted to qualified investors only. By signing in you acknowledge the materials are confidential.</p>
+<p class="fine req">No password yet? <a href="mailto:info@plcy.app?subject=PLCY%20investor%20portal%20access">Request access</a> at info@plcy.app.</p>
 </form>
 </div>
 <div class="copy">&copy; 2026 PLCY, Inc. &middot; <a href="mailto:info@plcy.app">info@plcy.app</a></div>
@@ -97,23 +104,24 @@ h2 span{display:block;color:var(--sky)}
 
 <script>
 (function(){
-  // Email-only sign-in. Sends {email} to the site's sign-in endpoint, then opens the portal.
-  // The server must accept an email without a password for this to work.
+  // Sends {email, password} to the site's sign-in endpoint, then opens the portal.
+  // The server checks the password. It is never stored in this page.
   var ENDPOINT="/api/signin", NEXT="/invest/access";
-  var form=document.getElementById("signin"),email=document.getElementById("email"),msg=document.getElementById("msg"),btn=document.getElementById("go");
+  var form=document.getElementById("signin"),email=document.getElementById("email"),msg=document.getElementById("msg"),btn=document.getElementById("go"),pw=document.getElementById("password");
   function show(t){msg.textContent=t;msg.hidden=false;}
   form.addEventListener("submit",async function(e){
     e.preventDefault();msg.hidden=true;
     var v=email.value.trim().toLowerCase();
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)){show("Enter a valid email address.");email.focus();return;}
+    if(!pw.value){show("Enter the access password.");pw.focus();return;}
     btn.disabled=true;btn.textContent="Signing in...";
     try{
-      var r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:v})});
+      var r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:v,password:pw.value})});
       var d=await r.json().catch(function(){return {};});
       if(!r.ok){show(d.error||"Sign-in failed. Please try again.");}
       else{window.location.replace(NEXT);return;}
     }catch(err){show("Sign-in could not reach the server. Please try again, or email info@plcy.app.");}
-    btn.disabled=false;btn.textContent="Continue to the portal";
+    btn.disabled=false;btn.textContent="Sign in to the portal";
   });
 })();
 </script>
