@@ -1,0 +1,15 @@
+# PLCY site pages
+
+Standalone HTML pages for plcy.app. Each file is self-contained: styles, scripts, logo and images are inline, so a page works when opened directly or served from any static host.
+
+| Path | Page |
+|---|---|
+| `index.html` | Homepage for the PLCY AI security gateway (V1 planned Q1 2027) |
+| `invest/index.html` | Public investor teaser |
+| `invest/signin/index.html` | Investor sign-in, email only |
+
+## Notes
+
+- **Waitlist form (homepage):** set `WL.endpoint` in the page script to a handler that accepts `POST {email, use_case, source}` and answers `GET` with `{"count": N}`. Until then the form tells visitors to email info@plcy.app.
+- **Sign-in page:** posts `{email}` to `/api/signin` and then opens `/invest/access`. The server must accept an email without a password for this to work.
+- **Sample data:** the homepage dashboard and the interactive demo use sample data and run in the browser. They are labeled as illustrative on the page.
