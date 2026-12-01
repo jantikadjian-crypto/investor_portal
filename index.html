@@ -238,6 +238,10 @@ textarea:focus,select:focus,input:focus{outline:2px solid var(--acc2);outline-of
 .strip.jobs{margin:-12px 0 28px;padding-block:18px}
 .strip.jobs b{color:var(--acc2)}
 .gh{width:18px;height:18px;fill:currentColor;flex:none}
+.demo{align-items:stretch}
+.pane.tall{display:flex;flex-direction:column}
+.pane.tall .pane-b{flex:1;display:flex;flex-direction:column}
+.pane.tall .rcpt{flex:1}
 </style>
 </head>
 <body>
@@ -348,6 +352,7 @@ textarea:focus,select:focus,input:focus{outline:2px solid var(--acc2);outline-of
 <section id="demo">
 <div class="sec-h"><span class="eyebrow">Now try it</span><h2>Send a request. <span class="acc">Get the receipt.</span></h2><p class="lead">Paste a prompt with sensitive data, pick a policy, and see what the model would receive. Then verify the Decision Receipt, and try changing it.</p></div>
 <div class="demo">
+<div style="display:grid;gap:16px;min-width:0">
 <div class="pane">
 <div class="pane-h"><span>1 · Your prompt</span><span>Browser simulation</span></div>
 <div class="pane-b">
@@ -369,12 +374,13 @@ Use API key sk-test_9f8a7b6c5d4e3f2a1b0c for the lookup.</textarea>
 <p class="note" style="margin-top:12px">This runs entirely in your browser with simple pattern rules for emails, phone numbers, SSNs, card numbers and API keys. Nothing you type is sent anywhere. It illustrates the experience and is not the production detection engine.</p>
 </div></div>
 
-<div style="display:grid;gap:16px;min-width:0">
 <div class="pane">
 <div class="pane-h"><span>2 · What the model receives</span><span id="d-status" class="verdict warn">Waiting</span></div>
 <div class="pane-b"><pre class="out" id="d-out" aria-live="polite">Press "Send through PLCY".</pre></div>
 </div>
-<div class="pane">
+</div>
+
+<div class="pane tall">
 <div class="pane-h"><span>3 · Decision Receipt</span><span id="d-verdict" class="verdict warn">Not verified</span></div>
 <div class="pane-b">
 <label class="sr" for="d-rcpt">Decision Receipt JSON, editable</label>
@@ -382,7 +388,6 @@ Use API key sk-test_9f8a7b6c5d4e3f2a1b0c for the lookup.</textarea>
 <div class="ctl"><button class="btn ghost" type="button" id="d-verify" disabled>Verify receipt</button><button class="btn ghost" type="button" id="d-tamper" disabled>Change a value, then verify</button></div>
 <p class="note" style="margin-top:12px">The receipt is hashed so any edit is detectable. In this demo it is hashed only. Signing is not shown, and the final receipt format may differ.</p>
 </div></div>
-</div>
 </div>
 </section>
 
