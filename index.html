@@ -328,7 +328,7 @@ textarea:focus,select:focus,input:focus{outline:2px solid var(--acc2);outline-of
 <div class="outs">
 <article class="out-card">
 <div><h3>Ship AI features without leaking customer data.</h3><p>Personal data, credentials and secrets are caught before a prompt reaches the model. You decide what happens next, and it applies to every request and every model.</p></div>
-<ul><li><b>PII protection</b><span>Redact, mask or block by policy</span></li><li><b>Secrets guard</b><span>API keys and tokens stay out of prompts</span></li><li><b>Programmable policies</b><span>Write a rule once, enforce it everywhere</span></li></ul>
+<ul><li><b>PII protection</b><span>Redact, mask, tokenize or block by policy</span></li><li><b>Secrets guard</b><span>API keys and tokens stay out of prompts</span></li><li><b>Programmable policies</b><span>Write a rule once, enforce it everywhere</span></li></ul>
 </article>
 <article class="out-card">
 <div><h3>Prove it when a customer or auditor asks.</h3><p>A written policy is a promise. A Decision Receipt is evidence. Every enforcement outcome leaves a verifiable record of what ran and what it did.</p></div>
@@ -478,7 +478,7 @@ Use API key sk-test_9f8a7b6c5d4e3f2a1b0c for the lookup.</textarea>
 <div class="sec-h"><span class="eyebrow">FAQ</span><h2>Common questions.</h2></div>
 <details open><summary>Is PLCY available today?</summary><p>No. V1 is planned for Q1 2027 and has not been released. Join the waitlist and you will be invited before public launch.</p></details>
 <details><summary>Which models does it work with?</summary><p>OpenAI, Claude, Gemini and other supported LLMs through one endpoint. The launch model list will be published before V1.</p></details>
-<details><summary>What happens to sensitive data in my prompts?</summary><p>PLCY detects PII and secrets in a request and applies your policy before the request reaches the model: redact, mask or block. Data retention details will be published before launch.</p></details>
+<details><summary>What happens to sensitive data in my prompts?</summary><p>PLCY detects PII and secrets in a request and applies your policy before the request reaches the model: redact, mask, tokenize or block. Data retention details will be published before launch.</p></details>
 <details><summary>What is a Decision Receipt?</summary><p>A verifiable record of what policy ran on a request and what happened. It gives you proof of enforcement instead of a written policy that nobody can check.</p></details>
 <details><summary>Do I pay extra to use my own provider keys?</summary><p>No. There is no markup when you bring your own keys. We are also evaluating optional lower-cost AI usage through PLCY, subject to provider agreements.</p></details>
 <details><summary>Will it be open source?</summary><p>The data plane will be. That is the gateway your requests pass through, and it is planned for release under Apache 2.0 after V1, following a code review. The hosted control plane (dashboard, billing and team features) is the PLCY Cloud service. The <a href="https://github.com/PLCY-Inc/plcy-gateway" style="color:var(--acc2)">repository is public</a> with the plan and roadmap, and the code is not released yet. Watch it on GitHub to hear when it lands.</p></details>
