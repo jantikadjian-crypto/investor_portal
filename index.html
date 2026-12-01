@@ -367,6 +367,7 @@ Use API key sk-test_9f8a7b6c5d4e3f2a1b0c for the lookup.</textarea>
 <div class="seg" role="group" aria-label="Policy action">
 <button type="button" data-a="redact" aria-pressed="true">Redact</button>
 <button type="button" data-a="mask" aria-pressed="false">Mask</button>
+<button type="button" data-a="tokenize" aria-pressed="false">Tokenize</button>
 <button type="button" data-a="block" aria-pressed="false">Block</button>
 </div>
 <button class="btn" type="button" id="d-send" style="margin-left:auto">Send through PLCY</button>
@@ -376,7 +377,7 @@ Use API key sk-test_9f8a7b6c5d4e3f2a1b0c for the lookup.</textarea>
 
 <div class="pane">
 <div class="pane-h"><span>2 · What the model receives</span><span id="d-status" class="verdict warn">Waiting</span></div>
-<div class="pane-b"><pre class="out" id="d-out" aria-live="polite">Press "Send through PLCY".</pre></div>
+<div class="pane-b"><pre class="out" id="d-out" aria-live="polite">Press "Send through PLCY".</pre><p class="note" id="d-vault" style="margin-top:12px" hidden></p></div>
 </div>
 </div>
 
@@ -597,10 +598,14 @@ Use API key sk-test_9f8a7b6c5d4e3f2a1b0c for the lookup.</textarea>
     var text=$('d-in').value;
     var hits=detect(text);
     var blocked=action==='block'&&hits.length>0;
+    // Tokenize: each distinct value gets a random token, and the same value always gets the same token within a request.
+    var vault={},vaultN=0;
+    function token(h){var k=h.type+'|'+h.val;if(!vault[k]){var b=new Uint8Array(3);crypto.getRandomValues(b);vault[k]='tok_'+[].map.call(b,function(x){return x.toString(16).padStart(2,'0')}).join('');vaultN++;}return '['+h.type+':'+vault[k]+']';}
+    function repl(h){return action==='mask'?maskVal(h):action==='tokenize'?token(h):'['+h.type+'_REDACTED]';}
     var html='',pos=0;
     hits.forEach(function(h){
       html+=esc(text.slice(pos,h.start));
-      var rep=action==='mask'?maskVal(h):'['+h.type+'_REDACTED]';
+      var rep=repl(h);
       if(action==='block'){html+='<span class="hi'+(h.sec?' sec':'')+'">'+esc(h.val)+'</span>';}
       else html+='<span class="hi'+(h.sec?' sec':'')+'">'+esc(rep)+'</span>';
       pos=h.end;});
@@ -612,10 +617,12 @@ Use API key sk-test_9f8a7b6c5d4e3f2a1b0c for the lookup.</textarea>
       setVerdict($('d-status'),'bad','Blocked');
     } else {
       $('d-out').innerHTML=html;
-      var plain='',p2=0;hits.forEach(function(h){plain+=text.slice(p2,h.start)+(action==='mask'?maskVal(h):'['+h.type+'_REDACTED]');p2=h.end;});plain+=text.slice(p2);
+      var plain='',p2=0;hits.forEach(function(h){plain+=text.slice(p2,h.start)+repl(h);p2=h.end;});plain+=text.slice(p2);
       received=plain;
       setVerdict($('d-status'),'ok',hits.length?'Enforced · '+hits.length+' handled':'Allowed · nothing found');
     }
+    var vn=$('d-vault');
+    if(action==='tokenize'&&hits.length){vn.hidden=false;vn.textContent=vaultN+' value'+(vaultN>1?'s':'')+' swapped for tokens. The originals stay in a vault and never reach the model, and the tokens can be swapped back in the model\u2019s response.';}else{vn.hidden=true;}
     var counts={};hits.forEach(function(h){counts[h.type]=(counts[h.type]||0)+1;});
     var inH=await sha(text),outH=await sha(received);
     var body={
@@ -626,6 +633,7 @@ Use API key sk-test_9f8a7b6c5d4e3f2a1b0c for the lookup.</textarea>
       action:action,
       outcome:blocked?'blocked':(hits.length?'enforced':'allowed'),
       forwarded_to_model:!blocked,
+      reversible:action==='tokenize'&&hits.length>0,
       entities:Object.keys(counts).sort().map(function(k){return {type:k,count:counts[k]};}),
       input_sha256:inH,
       output_sha256:outH
